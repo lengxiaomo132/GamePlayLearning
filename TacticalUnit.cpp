@@ -4,7 +4,8 @@
 #include <stdexcept>
 #include <utility>
 
-TacticalUnit::TacticalUnit(int id, std::string name, int factionId, int x, int y,
+TacticalUnit::TacticalUnit(int x, int y, std::string name,
+                           int id, int factionId,
                            int maxHp, int maxMp, int attack, int defense,
                            double speed, int moveRange, std::vector<Skill> skills)
     : id_(id), name_(std::move(name)), factionId_(factionId), x_(x), y_(y),

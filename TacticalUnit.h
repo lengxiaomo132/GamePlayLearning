@@ -10,9 +10,13 @@
 class TacticalUnit
 {
 public:
-    TacticalUnit(int id, std::string name, int factionId, int x, int y,
-                 int maxHp, int maxMp, int attack, int defense,
-                 double speed, int moveRange, std::vector<Skill> skills);
+    // x、y 必须给出；其余数值暂时都有默认值，方便先做显示原型。
+    TacticalUnit(int x, int y, std::string name = "Unit",
+                 int id = 0, int factionId = 0,
+                 int maxHp = 100, int maxMp = 40,
+                 int attack = 10, int defense = 5,
+                 double speed = 10.0, int moveRange = 3,
+                 std::vector<Skill> skills = {});
 
     int GetId() const;
     const std::string &GetName() const;

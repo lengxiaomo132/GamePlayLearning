@@ -6,10 +6,9 @@ BoardRenderer::BoardRenderer(const GridMap &map, int originX, int originY, int t
 {
 }
 
-void BoardRenderer::DrawBoard()
+void BoardRenderer::DrawBoard() const
 {
-    int hoveredPosX = GetHoveredPos().x_;
-    int hoveredPosY = GetHoveredPos().y_;
+    const MousePos hovered = GetHoveredPos();
 
     for (int row = 0; row < map_.GetHeight(); ++row)
     {
@@ -19,7 +18,7 @@ void BoardRenderer::DrawBoard()
             int screenX = originX_ + column * tileSize_;
             int screenY = originY_ + row * tileSize_;
 
-            bool isHovered = (column == hoveredPosX && row == hoveredPosY);
+            bool isHovered = (column == hovered.x_ && row == hovered.y_);
             Color fill = isHovered ? Color{170, 210, 250, 255} : WHITE;
 
             DrawRectangle(screenX, screenY, tileSize_, tileSize_, fill);
@@ -28,7 +27,28 @@ void BoardRenderer::DrawBoard()
     }
 }
 
-MousePos BoardRenderer::GetHoveredPos()
+void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
+{
+    const int fontSize = tileSize_ / 2;
+
+    for (const TacticalUnit &unit : units)
+    {
+        if (unit.IsDead())
+            continue;
+
+        int screenX = originX_ + unit.GetX() * tileSize_;
+        int screenY = originY_ + unit.GetY() * tileSize_;
+
+        std::string initial(1, unit.GetName()[0]);
+        int textWidth = MeasureText(initial.c_str(), fontSize);
+        int textX = screenX + (tileSize_ - textWidth) / 2;
+        int textY = screenY + (tileSize_ - fontSize) / 2;
+
+        DrawText(initial.c_str(), textX, textY, fontSize, BLACK);
+    }
+}
+
+MousePos BoardRenderer::GetHoveredPos() const
 {
     Vector2 mouse = GetMousePosition();
 
