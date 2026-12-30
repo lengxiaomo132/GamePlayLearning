@@ -33,6 +33,33 @@
                 "reveal": "always",
                 "clear": true
             }
+        },
+        {
+            "label": "Git: Commit and Push",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/.vscode/git-upload.ps1",
+                "-Message",
+                "${input:commitMessage}"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "clear": true
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "commitMessage",
+            "type": "promptString",
+            "description": "Commit description",
+            "default": "Update gameplay code"
         }
     ]
 }
