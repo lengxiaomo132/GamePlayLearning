@@ -1,0 +1,51 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+#include "Skill.h"
+
+// 单个战场单位：保存自己的数值、位置和技能列表。
+// 它不知道地图、其他角色或行动顺序；这些规则以后由战场系统负责。
+class TacticalUnit
+{
+public:
+    TacticalUnit(int id, std::string name, int factionId, int x, int y,
+                 int maxHp, int maxMp, int attack, int defense,
+                 double speed, int moveRange, std::vector<Skill> skills);
+
+    int GetId() const;
+    const std::string &GetName() const;
+    int GetFactionId() const;
+    int GetX() const;
+    int GetY() const;
+    int GetHp() const;
+    int GetMaxHp() const;
+    int GetMp() const;
+    int GetMaxMp() const;
+    int GetAttack() const;
+    int GetDefense() const;
+    double GetSpeed() const;
+    int GetMoveRange() const;
+    bool IsDead() const;
+    const std::vector<Skill> &GetSkills() const;
+
+    int TakeDamage(int damage); // 扣 HP，返回实际扣除量，最低为 0
+    bool SpendMana(int cost);   // MP 足够才扣除，返回是否成功
+
+private:
+    int id_;
+    std::string name_;
+    int factionId_;
+    int x_;                  // 逻辑格子坐标
+    int y_;
+    int hp_;                 // 当前 HP / 最大 HP
+    int maxHp_;
+    int mp_;                 // 当前 MP / 最大 MP
+    int maxMp_;
+    int attack_;             // 攻击力 ATK
+    int defense_;            // 防御力 DEF
+    double speed_;           // 速度 SPD
+    int moveRange_;          // 每回合可走的最多格数 MOV
+    std::vector<Skill> skills_; // 该角色可使用的技能定义
+};
