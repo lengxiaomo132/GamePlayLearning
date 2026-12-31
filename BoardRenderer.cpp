@@ -1,14 +1,16 @@
 #include "raylib.h"
 #include "BoardRenderer.h"
 
-BoardRenderer::BoardRenderer(const GridMap &map, int originX, int originY, int tileSize)
-    : map_(map), originX_(originX), originY_(originY), tileSize_(tileSize)
+BoardRenderer::BoardRenderer(const GridMap &map,
+                             int originX, int originY, int tileSize)
+    : map_(map),
+      originX_(originX), originY_(originY), tileSize_(tileSize)
 {
 }
 
 void BoardRenderer::DrawBoard() const
 {
-    const MousePos hovered = GetHoveredPos();
+    const GridPos hovered = GetHoveredPos();
 
     for (int row = 0; row < map_.GetHeight(); ++row)
     {
@@ -18,12 +20,34 @@ void BoardRenderer::DrawBoard() const
             int screenX = originX_ + column * tileSize_;
             int screenY = originY_ + row * tileSize_;
 
-            bool isHovered = (column == hovered.x_ && row == hovered.y_);
+            bool isHovered = (column == hovered.x && row == hovered.y);
             Color fill = isHovered ? Color{170, 210, 250, 255} : WHITE;
 
             DrawRectangle(screenX, screenY, tileSize_, tileSize_, fill);
             DrawRectangleLines(screenX, screenY, tileSize_, tileSize_, BLACK);
         }
+    }
+}
+
+void BoardRenderer::DrawMovementRange(const std::vector<GridPos> &cells) const
+{
+    const GridPos hovered = GetHoveredPos();
+
+    for (const GridPos &cell : cells) // 遍历可达格
+    {
+        int screenX = originX_ + cell.x * tileSize_;
+        int screenY = originY_ + cell.y * tileSize_;
+
+        bool isHovered = (cell.x == hovered.x && cell.y == hovered.y);
+
+        // 普通可达格浅绿；鼠标悬停的可达格深绿
+        Color fill = isHovered ? Color{100, 190, 120, 255}
+                               : Color{170, 228, 184, 255};
+
+        DrawRectangle(screenX, screenY, tileSize_, tileSize_, fill);
+
+        // 重新画一次黑边，避免绿色填充盖住 DrawBoard() 画的格线
+        DrawRectangleLines(screenX, screenY, tileSize_, tileSize_, BLACK);
     }
 }
 
@@ -48,7 +72,7 @@ void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
     }
 }
 
-MousePos BoardRenderer::GetHoveredPos() const
+GridPos BoardRenderer::GetHoveredPos() const
 {
     Vector2 mouse = GetMousePosition();
 
@@ -63,5 +87,5 @@ MousePos BoardRenderer::GetHoveredPos() const
         hoveredColumn = (static_cast<int>(mouse.x) - originX_) / tileSize_;
         hoveredRow = (static_cast<int>(mouse.y) - originY_) / tileSize_;
     }
-    return MousePos{hoveredColumn, hoveredRow};
+    return GridPos{hoveredColumn, hoveredRow};
 }

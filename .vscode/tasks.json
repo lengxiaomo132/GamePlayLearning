@@ -16,6 +16,8 @@
                 "BoardRenderer.cpp",
                 "Skill.cpp",
                 "TacticalUnit.cpp",
+                "MovementSystem.cpp",
+                "PlayerController.cpp",
                 "-o",
                 "board.exe",
                 "-lraylib",
@@ -30,7 +32,9 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "problemMatcher": ["$gcc"],
+            "problemMatcher": [
+                "$gcc"
+            ],
             "presentation": {
                 "reveal": "always",
                 "clear": true

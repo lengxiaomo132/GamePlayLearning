@@ -45,6 +45,12 @@ int TacticalUnit::GetMoveRange() const { return moveRange_; }
 bool TacticalUnit::IsDead() const { return hp_ == 0; }
 const std::vector<Skill> &TacticalUnit::GetSkills() const { return skills_; }
 
+void TacticalUnit::SetPosition(int x, int y)
+{
+    x_ = x;
+    y_ = y;
+}
+
 int TacticalUnit::TakeDamage(int damage)
 {
     if (damage <= 0 || IsDead())
