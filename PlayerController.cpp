@@ -17,10 +17,24 @@ const std::vector<GridPos> &PlayerController::GetReachableCells() const
     return reachableCells_;
 }
 
-void PlayerController::HandleClick(const GridPos &cell,
+void PlayerController::HandleClick(const GridPos &cell,//输入的是鼠标左键点击的格子，监听输入在main.cpp里面
                                    std::vector<TacticalUnit> &units,
-                                   const GridMap &map)
+                                   const GridMap &map,
+                                   int activeUnitIndex)
 {
+    //检测当前行动角色在units列表
+    if (activeUnitIndex < 0 || activeUnitIndex >= static_cast<int>(units.size()))
+    {
+        ClearSelection();
+        return;
+    }
+
+    // 行动者换了就清除旧的选中状态
+    if (selectedIndex_ != -1 && selectedIndex_ != activeUnitIndex)
+        ClearSelection();
+
+    TacticalUnit &activeUnit = units[activeUnitIndex];
+
     if (selectedIndex_ >= 0)
     {
         TacticalUnit &selected = units[selectedIndex_];
@@ -32,31 +46,29 @@ void PlayerController::HandleClick(const GridPos &cell,
             return;
         }
 
-        // 点在绿色格：移动并结束本次选中
+        // 点绿色格：移动一次并标记本回合已移动
         for (const GridPos &pos : reachableCells_)
         {
             if (pos.x == cell.x && pos.y == cell.y)
             {
                 selected.SetPosition(cell.x, cell.y);
+                selected.SetMovedThisTurn(true);
                 ClearSelection();
                 return;
             }
         }
 
-        // 点其他角色、不可达格、棋盘外：全部忽略
+        // 其他情况（包括点其他角色）：忽略
         return;
     }
 
-    // 没有选中角色：点到一个存活角色就选中它
-    for (int i = 0; i < static_cast<int>(units.size()); ++i)
+    // 只能选中当前行动者；已死亡或本回合已移动则不能再选
+    if (activeUnit.IsDead() || activeUnit.HasMovedThisTurn())
+        return;
+
+    if (cell.x == activeUnit.GetX() && cell.y == activeUnit.GetY())
     {
-        if (!units[i].IsDead() &&
-            units[i].GetX() == cell.x &&
-            units[i].GetY() == cell.y)
-        {
-            selectedIndex_ = i;
-            reachableCells_ = ComputeReachableCells(units[i], map, units);
-            return;
-        }
+        selectedIndex_ = activeUnitIndex;
+        reachableCells_ = ComputeReachableCells(activeUnit, map, units);
     }
 }

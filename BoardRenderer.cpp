@@ -72,6 +72,26 @@ void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
     }
 }
 
+void BoardRenderer::DrawActiveUnit(const std::vector<TacticalUnit> &units,
+                                   int activeUnitIndex) const
+{
+    // 角色合法
+    if (activeUnitIndex < 0 ||
+        activeUnitIndex >= static_cast<int>(units.size()))
+        return;
+    // 存活
+    const TacticalUnit &unit = units[activeUnitIndex];
+    if (unit.IsDead())
+        return;
+
+    int screenX = originX_ + unit.GetX() * tileSize_;
+    int screenY = originY_ + unit.GetY() * tileSize_;
+    // 当前行动者的底色用金黄色；重画黑边保持格线完整
+    DrawRectangle(screenX, screenY, tileSize_, tileSize_,
+                  Color{255, 220, 120, 255});
+    DrawRectangleLines(screenX, screenY, tileSize_, tileSize_, BLACK);
+}
+
 GridPos BoardRenderer::GetHoveredPos() const
 {
     Vector2 mouse = GetMousePosition();

@@ -28,7 +28,7 @@ std::vector<GridPos> ComputeReachableCells(
 {
     std::vector<GridPos> result; // 可达格子集
 
-    if (unit.IsDead() || unit.GetMoveRange() <= 0)
+    if (unit.IsDead() || unit.HasMovedThisTurn() || unit.GetMoveRange() <= 0)
         return result;
 
     const int width = map.GetWidth();

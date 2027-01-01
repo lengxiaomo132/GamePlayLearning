@@ -4,10 +4,10 @@
 #include <stdexcept>
 #include <utility>
 
-TacticalUnit::TacticalUnit(int x, int y, std::string name,
+TacticalUnit::TacticalUnit(int x, int y, std::string name,double speed,
                            int id, int factionId,
                            int maxHp, int maxMp, int attack, int defense,
-                           double speed, int moveRange, std::vector<Skill> skills)
+                            int moveRange, std::vector<Skill> skills)
     : id_(id), name_(std::move(name)), factionId_(factionId), x_(x), y_(y),
       hp_(maxHp), maxHp_(maxHp), mp_(maxMp), maxMp_(maxMp),
       attack_(attack), defense_(defense), speed_(speed), moveRange_(moveRange),
@@ -66,4 +66,14 @@ bool TacticalUnit::SpendMana(int cost)
         return false;
     mp_ -= cost;
     return true;
+}
+
+bool TacticalUnit::HasMovedThisTurn() const
+{
+    return hasMovedThisTurn_;
+}
+
+void TacticalUnit::SetMovedThisTurn(bool moved)
+{
+    hasMovedThisTurn_ = moved;
 }

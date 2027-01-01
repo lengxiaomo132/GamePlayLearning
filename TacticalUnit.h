@@ -12,11 +12,11 @@ class TacticalUnit
 public:
     //构造函数：
     // x、y 必须给出；其余数值暂时都有默认值，方便先做显示原型。
-    TacticalUnit(int x, int y, std::string name = "Unit",
+    TacticalUnit(int x, int y, std::string name = "Unit",double speed = 10.0,
                  int id = 0, int factionId = 0,
                  int maxHp = 100, int maxMp = 40,
                  int attack = 10, int defense = 5,
-                 double speed = 10.0, int moveRange = 5,
+                  int moveRange = 5,
                  std::vector<Skill> skills = {});
 
     int GetId() const;
@@ -39,6 +39,8 @@ public:
     void SetPosition(int x, int y); //改x_，y_值，不检查
     int TakeDamage(int damage); // 扣 HP，返回实际扣除量，最低为 0
     bool SpendMana(int cost);   // MP 足够才扣除，返回是否成功
+    bool HasMovedThisTurn() const;
+    void SetMovedThisTurn(bool moved);
 
 private:
     int id_;
@@ -55,4 +57,5 @@ private:
     double speed_;           // 速度 SPD
     int moveRange_;          // 每回合可走的最多格数 MOV
     std::vector<Skill> skills_; // 该角色可使用的技能定义
+    bool hasMovedThisTurn_ = false;
 };

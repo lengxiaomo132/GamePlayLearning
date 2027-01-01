@@ -11,18 +11,18 @@
 class PlayerController
 {
 public:
-    // 鼠标点击选中角色，再次点击取消选中，点击可达格改变角色坐标，取消选中
+    // 处理一次格子点击：未选中时选中当前行动者；已选中时点自己取消、
+    // 点绿色可达格则移动并标记已移动；其他点击忽略。
     void HandleClick(const GridPos &cell,
                      std::vector<TacticalUnit> &units,
-                     const GridMap &map);
-
+                     const GridMap &map,
+                     int activeUnitIndex);
+    void ClearSelection(); // 取消选中
     // Getter:
     int GetSelectedIndex() const;
     const std::vector<GridPos> &GetReachableCells() const;
 
 private:
-    void ClearSelection(); // 取消选中
-
     int selectedIndex_ = -1; //
     std::vector<GridPos> reachableCells_;
 };

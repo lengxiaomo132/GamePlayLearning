@@ -18,6 +18,8 @@
                 "TacticalUnit.cpp",
                 "MovementSystem.cpp",
                 "PlayerController.cpp",
+                "TurnManager.cpp",
+                "Game.cpp",
                 "-o",
                 "board.exe",
                 "-lraylib",
