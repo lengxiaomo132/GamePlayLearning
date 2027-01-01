@@ -1,6 +1,16 @@
 #include "raylib.h"
 #include "BoardRenderer.h"
 
+namespace
+{
+    Color GetFactionColor(Faction faction)
+    {
+        return faction == Faction::Player
+                   ? Color{35, 100, 210, 255} // 我方蓝色
+                   : Color{210, 50, 50, 255}; // 敌方红色
+    }
+}
+
 BoardRenderer::BoardRenderer(const GridMap &map,
                              int originX, int originY, int tileSize)
     : map_(map),
@@ -68,7 +78,8 @@ void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
         int textX = screenX + (tileSize_ - textWidth) / 2;
         int textY = screenY + (tileSize_ - fontSize) / 2;
 
-        DrawText(initial.c_str(), textX, textY, fontSize, BLACK);
+        Color color = GetFactionColor(unit.GetFactionId());
+        DrawText(initial.c_str(), textX, textY, fontSize, color);
     }
 }
 
@@ -97,18 +108,20 @@ void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
 
     // 定义绘制基本信息
     const int lineX = 30;
-    const int textX = 50;
-    const int startY = 100;
-    const int rowSpacing = 58;
-    const int fontSize = 24;
+    const int textX = 54;
+    const int startY = 90;
+    const int rowSpacing = 72;
+    const int fontSize = 32;        // 其他角色字号
+    const int currentFontSize = 40; // 当前行动者字号，以后只改这一处
 
     // 计算末行坐标(减1是因为乘以行间距)
     int lastRowY = startY + (static_cast<int>(unitIds.size()) - 1) * rowSpacing;
 
     // 绿色竖线：从第一名延伸到最后一名的下方就停止
-    DrawRectangle(lineX, startY, 4, lastRowY - startY + fontSize,
+    DrawRectangle(lineX, startY, 6, lastRowY - startY + fontSize,
                   Color{45, 165, 90, 255});
 
+    // 渲染名字
     for (int i = 0; i < static_cast<int>(unitIds.size()); ++i)
     {
         // 找角色
@@ -116,11 +129,16 @@ void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
         if (unit == nullptr)
             continue;
 
-        Color color = (i == 0) ? Color{218, 165, 32, 255}  // 金色
-                               : Color{52, 120, 200, 255}; // 蓝色
+        Color color;
+        if (i == 0)
+            color = Color{218, 165, 32, 255}; // 当前行动者：金色
+        else
+            color = GetFactionColor(unit->GetFactionId()); // 我方蓝、敌方红
 
+        // 第一位字体变大
+        int nameFontSize = (i == 0) ? currentFontSize : fontSize;
         DrawText(unit->GetName().c_str(),
-                 textX, startY + i * rowSpacing, fontSize, color);
+                 textX, startY + i * rowSpacing, nameFontSize, color);
     }
 }
 

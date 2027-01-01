@@ -7,8 +7,8 @@ Game::Game()
       turnManager_(100.0),
       renderer_(map_, 300, 50, 100)
 {
-    SetupUnits();//创建单位
-    turnManager_.StartTurnManager(units_);//创建回合时间表
+    SetupUnits();                          // 创建单位
+    turnManager_.StartTurnManager(units_); // 创建回合时间表
 }
 
 void Game::SetupUnits()
@@ -16,11 +16,11 @@ void Game::SetupUnits()
     units_.reserve(5);
 
     // x、y、名字、速度；其余属性继续使用默认值
-    units_.emplace_back(1, 1, "Kage", 8);
+    units_.emplace_back(1, 1, "Kage", 8, Faction::Player);
     units_.emplace_back(5, 1, "Qage", 9);
     units_.emplace_back(4, 1, "Eage", 10);
     units_.emplace_back(3, 1, "Aage", 11);
-    units_.emplace_back(7, 1, "Mage", 30);
+    units_.emplace_back(7, 1, "Mage", 30, Faction::Player);
 }
 
 void Game::HandleInput()
@@ -46,7 +46,7 @@ void Game::Draw()
     int currentUnitId = turnManager_.GetCurrentUnitId();
     const TacticalUnit *current = FindUnitById(units_, currentUnitId);
 
-    //绘制当前行动单位信息
+    // 绘制当前行动单位信息
     if (current != nullptr)
     {
         DrawText(TextFormat("Current: %s   Time: %.2f",
@@ -55,7 +55,7 @@ void Game::Draw()
                  300, 15, 24, DARKGREEN);
     }
 
-    //绘制一系列图像界面
+    // 绘制一系列图像界面
     renderer_.DrawBoard();
     renderer_.DrawMovementRange(controller_.GetReachableCells());
     renderer_.DrawActiveUnit(units_, currentUnitId);

@@ -7,13 +7,17 @@
 int TacticalUnit::nextId_ = 1;
 
 TacticalUnit::TacticalUnit(int x, int y, std::string name, double speed,
-                           int factionId,
-                           int maxHp, int maxMp, int attack, int defense,
-                           int moveRange, std::vector<Skill> skills)
+                           Faction factionId,
+                           int maxHp, int maxMp,
+                           int attack, int defense,
+                           int moveRange,
+                           std::vector<Skill> skills)
     : id_(nextId_++), // 第一个创建单位id为1
-      name_(std::move(name)), factionId_(factionId), x_(x), y_(y),
+      x_(x), y_(y), name_(std::move(name)), speed_(speed),
+      factionId_(factionId),
       hp_(maxHp), maxHp_(maxHp), mp_(maxMp), maxMp_(maxMp),
-      attack_(attack), defense_(defense), speed_(speed), moveRange_(moveRange),
+      attack_(attack), defense_(defense),
+      moveRange_(moveRange),
       skills_(std::move(skills))
 {
     if (name_.empty())
@@ -34,7 +38,7 @@ TacticalUnit::TacticalUnit(int x, int y, std::string name, double speed,
 
 int TacticalUnit::GetId() const { return id_; }
 const std::string &TacticalUnit::GetName() const { return name_; }
-int TacticalUnit::GetFactionId() const { return factionId_; }
+Faction TacticalUnit::GetFactionId() const { return factionId_; }
 int TacticalUnit::GetX() const { return x_; }
 int TacticalUnit::GetY() const { return y_; }
 int TacticalUnit::GetHp() const { return hp_; }
