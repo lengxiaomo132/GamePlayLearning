@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "raylib.h"
 #include "GridMap.h"
 #include "GridPos.h"
 #include "TacticalUnit.h"
@@ -23,6 +24,8 @@ public:
     void DrawTurnOrder(const std::vector<TacticalUnit> &units,
                        const std::vector<int> &unitIds) const;
 
+    // 把屏幕坐标转换成棋盘格子坐标；不在棋盘范围内返回 {-1, -1}。
+    GridPos GetGridPosAt(Vector2 screenPos) const;
     GridPos GetHoveredPos() const; // 读取鼠标所指格子
 
 private:

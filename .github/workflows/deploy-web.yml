@@ -1,0 +1,68 @@
+name: Build and deploy web game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Setup Emscripten
+        uses: emscripten-core/setup-emsdk@v15
+        with:
+          version: 5.0.3
+          actions-cache-folder: emsdk-cache
+
+      - name: Get raylib source
+        run: git clone --depth 1 https://github.com/raysan5/raylib.git "${{ runner.temp }}/raylib"
+
+      - name: Build raylib for Web
+        run: make -C "${{ runner.temp }}/raylib/src" PLATFORM=PLATFORM_WEB -B
+
+      - name: Build game for Web
+        run: |
+          mkdir -p web-dist
+          em++ -std=c++17 -O2 -Wall -Wextra -DPLATFORM_WEB -I. \
+            -I"${{ runner.temp }}/raylib/src" \
+            main.cpp GridMap.cpp BoardRenderer.cpp Skill.cpp TacticalUnit.cpp \
+            MovementSystem.cpp PlayerController.cpp TurnManager.cpp Game.cpp \
+            "${{ runner.temp }}/raylib/src/libraylib.web.a" \
+            -o web-dist/index.html \
+            -sUSE_GLFW=3 -sASYNCIFY \
+            --shell-file web/shell.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

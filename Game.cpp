@@ -27,15 +27,32 @@ void Game::HandleInput()
 {
     int currentUnitId = turnManager_.GetCurrentUnitId();
 
+    Vector2 pointerPosition{};
+    bool clicked = false;
+
+    // 检测点击
+    //  电脑：鼠标左键
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
-        controller_.HandleClick(renderer_.GetHoveredPos(),
-                                units_, map_, currentUnitId);
-
-        const TacticalUnit *current = FindUnitById(units_, currentUnitId);
-        if (current != nullptr && current->HasMovedThisTurn())
-            turnManager_.EndTurn(units_);
+        pointerPosition = GetMousePosition();
+        clicked = true;
     }
+    // 触屏：点按手势
+    else if (IsGestureDetected(GESTURE_TAP))
+    {
+        pointerPosition = GetTouchPosition(0);
+        clicked = true;
+    }
+    // 没点就没反应
+    if (!clicked)
+        return;
+
+    GridPos cell = renderer_.GetGridPosAt(pointerPosition);
+    controller_.HandleClick(cell, units_, map_, currentUnitId);
+
+    const TacticalUnit *current = FindUnitById(units_, currentUnitId);
+    if (current != nullptr && current->HasMovedThisTurn())
+        turnManager_.EndTurn(units_);
 }
 
 void Game::Draw()

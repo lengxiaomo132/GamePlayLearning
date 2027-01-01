@@ -142,20 +142,25 @@ void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
     }
 }
 
-GridPos BoardRenderer::GetHoveredPos() const
+GridPos BoardRenderer::GetGridPosAt(Vector2 screenPos) const
 {
-    Vector2 mouse = GetMousePosition();
+    int column = -1;
+    int row = -1;
 
-    int hoveredColumn = -1;
-    int hoveredRow = -1;
     int boardRight = originX_ + map_.GetWidth() * tileSize_;
     int boardBottom = originY_ + map_.GetHeight() * tileSize_;
 
-    if (mouse.x >= originX_ && mouse.x < boardRight &&
-        mouse.y >= originY_ && mouse.y < boardBottom)
+    if (screenPos.x >= originX_ && screenPos.x < boardRight &&
+        screenPos.y >= originY_ && screenPos.y < boardBottom)
     {
-        hoveredColumn = (static_cast<int>(mouse.x) - originX_) / tileSize_;
-        hoveredRow = (static_cast<int>(mouse.y) - originY_) / tileSize_;
+        column = (static_cast<int>(screenPos.x) - originX_) / tileSize_;
+        row = (static_cast<int>(screenPos.y) - originY_) / tileSize_;
     }
-    return GridPos{hoveredColumn, hoveredRow};
+
+    return GridPos{column, row};
+}
+
+GridPos BoardRenderer::GetHoveredPos() const
+{
+    return GetGridPosAt(GetMousePosition());
 }
