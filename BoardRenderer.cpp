@@ -73,19 +73,16 @@ void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
 }
 
 void BoardRenderer::DrawActiveUnit(const std::vector<TacticalUnit> &units,
-                                   int activeUnitIndex) const
+                                   int activeUnitId) const
 {
-    // 角色合法
-    if (activeUnitIndex < 0 ||
-        activeUnitIndex >= static_cast<int>(units.size()))
-        return;
-    // 存活
-    const TacticalUnit &unit = units[activeUnitIndex];
-    if (unit.IsDead())
+    // 检测角色合法,存活
+    const TacticalUnit *unit = FindUnitById(units, activeUnitId);
+    if (unit == nullptr || unit->IsDead())
         return;
 
-    int screenX = originX_ + unit.GetX() * tileSize_;
-    int screenY = originY_ + unit.GetY() * tileSize_;
+    int screenX = originX_ + unit->GetX() * tileSize_;
+    int screenY = originY_ + unit->GetY() * tileSize_;
+
     // 当前行动者的底色用金黄色；重画黑边保持格线完整
     DrawRectangle(screenX, screenY, tileSize_, tileSize_,
                   Color{255, 220, 120, 255});
@@ -98,14 +95,14 @@ void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
     if (unitIds.empty())
         return;
 
-    //定义绘制基本信息
+    // 定义绘制基本信息
     const int lineX = 30;
     const int textX = 50;
     const int startY = 100;
     const int rowSpacing = 58;
     const int fontSize = 24;
 
-    //计算末行坐标(减1是因为乘以行间距)
+    // 计算末行坐标(减1是因为乘以行间距)
     int lastRowY = startY + (static_cast<int>(unitIds.size()) - 1) * rowSpacing;
 
     // 绿色竖线：从第一名延伸到最后一名的下方就停止
@@ -114,22 +111,13 @@ void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
 
     for (int i = 0; i < static_cast<int>(unitIds.size()); ++i)
     {
-        //按顺序找角色
-        const TacticalUnit *unit = nullptr;
-        for (const TacticalUnit &candidate : units)
-        {
-            if (candidate.GetId() == unitIds[i])
-            {
-                unit = &candidate;
-                break;
-            }
-        }
-
+        // 找角色
+        const TacticalUnit *unit = FindUnitById(units, unitIds[i]);
         if (unit == nullptr)
             continue;
 
-        Color color = (i == 0) ? Color{218, 165, 32, 255}   // 金色
-                               : Color{52, 120, 200, 255};  // 蓝色
+        Color color = (i == 0) ? Color{218, 165, 32, 255}  // 金色
+                               : Color{52, 120, 200, 255}; // 蓝色
 
         DrawText(unit->GetName().c_str(),
                  textX, startY + i * rowSpacing, fontSize, color);

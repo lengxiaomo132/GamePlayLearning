@@ -25,15 +25,15 @@ void Game::SetupUnits()
 
 void Game::HandleInput()
 {
-    int currentIndex = turnManager_.GetCurrentUnitIndex();
+    int currentUnitId = turnManager_.GetCurrentUnitId();
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         controller_.HandleClick(renderer_.GetHoveredPos(),
-                                units_, map_, currentIndex);
+                                units_, map_, currentUnitId);
 
-        // 当前原型中，成功移动后立即结束该角色的回合。
-        if (currentIndex >= 0 && units_[currentIndex].HasMovedThisTurn())
+        const TacticalUnit *current = FindUnitById(units_, currentUnitId);
+        if (current != nullptr && current->HasMovedThisTurn())
             turnManager_.EndTurn(units_);
     }
 }
@@ -43,19 +43,22 @@ void Game::Draw()
     BeginDrawing();
     ClearBackground(WHITE);
 
-    int currentIndex = turnManager_.GetCurrentUnitIndex();
+    int currentUnitId = turnManager_.GetCurrentUnitId();
+    const TacticalUnit *current = FindUnitById(units_, currentUnitId);
 
-    if (currentIndex >= 0)
+    //绘制当前行动单位信息
+    if (current != nullptr)
     {
         DrawText(TextFormat("Current: %s   Time: %.2f",
-                            units_[currentIndex].GetName().c_str(),
+                            current->GetName().c_str(),
                             turnManager_.GetCurrentTime()),
                  300, 15, 24, DARKGREEN);
     }
 
+    //绘制一系列图像界面
     renderer_.DrawBoard();
     renderer_.DrawMovementRange(controller_.GetReachableCells());
-    renderer_.DrawActiveUnit(units_, currentIndex);
+    renderer_.DrawActiveUnit(units_, currentUnitId);
     renderer_.DrawUnits(units_);
     renderer_.DrawTurnOrder(units_, turnManager_.GetActionOrder(units_));
 

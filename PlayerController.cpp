@@ -3,13 +3,13 @@
 
 void PlayerController::ClearSelection()
 {
-    selectedIndex_ = -1;
+    selectedUnitId_ = -1;
     reachableCells_.clear();
 }
 
-int PlayerController::GetSelectedIndex() const
+int PlayerController::GetSelectedUnitId() const
 {
-    return selectedIndex_;
+    return selectedUnitId_;
 }
 
 const std::vector<GridPos> &PlayerController::GetReachableCells() const
@@ -17,58 +17,64 @@ const std::vector<GridPos> &PlayerController::GetReachableCells() const
     return reachableCells_;
 }
 
-void PlayerController::HandleClick(const GridPos &cell,//输入的是鼠标左键点击的格子，监听输入在main.cpp里面
+void PlayerController::HandleClick(const GridPos &cell,
                                    std::vector<TacticalUnit> &units,
                                    const GridMap &map,
-                                   int activeUnitIndex)
+                                   int activeUnitId)
 {
-    //检测当前行动角色在units列表
-    if (activeUnitIndex < 0 || activeUnitIndex >= static_cast<int>(units.size()))
+    //检测当前行动角色存在
+    TacticalUnit *activeUnit = FindUnitById(units, activeUnitId);
+    if (activeUnit == nullptr)
     {
         ClearSelection();
         return;
     }
 
     // 行动者换了就清除旧的选中状态
-    if (selectedIndex_ != -1 && selectedIndex_ != activeUnitIndex)
+    if (selectedUnitId_ != -1 && selectedUnitId_ != activeUnitId)
         ClearSelection();
 
-    TacticalUnit &activeUnit = units[activeUnitIndex];
-
-    if (selectedIndex_ >= 0)
+    // 选中角色后操作
+    if (selectedUnitId_ != -1)
     {
-        TacticalUnit &selected = units[selectedIndex_];
-
-        // 再点自己：取消选中
-        if (cell.x == selected.GetX() && cell.y == selected.GetY())
+        //检测选中角色存在
+        TacticalUnit *selected = FindUnitById(units, selectedUnitId_);
+        if (selected == nullptr)
         {
             ClearSelection();
             return;
         }
 
-        // 点绿色格：移动一次并标记本回合已移动
+        //再次点击选中角色取消选中
+        if (cell.x == selected->GetX() && cell.y == selected->GetY())
+        {
+            ClearSelection();
+            return;
+        }
+
+        //点击可到达格子就移动
         for (const GridPos &pos : reachableCells_)
         {
             if (pos.x == cell.x && pos.y == cell.y)
             {
-                selected.SetPosition(cell.x, cell.y);
-                selected.SetMovedThisTurn(true);
+                selected->SetPosition(cell.x, cell.y);
+                selected->SetMovedThisTurn(true);
                 ClearSelection();
                 return;
             }
         }
 
-        // 其他情况（包括点其他角色）：忽略
         return;
     }
 
     // 只能选中当前行动者；已死亡或本回合已移动则不能再选
-    if (activeUnit.IsDead() || activeUnit.HasMovedThisTurn())
+    if (activeUnit->IsDead() || activeUnit->HasMovedThisTurn())
         return;
 
-    if (cell.x == activeUnit.GetX() && cell.y == activeUnit.GetY())
+    //选中当前行动单位,计算可达格
+    if (cell.x == activeUnit->GetX() && cell.y == activeUnit->GetY())
     {
-        selectedIndex_ = activeUnitIndex;
-        reachableCells_ = ComputeReachableCells(activeUnit, map, units);
+        selectedUnitId_ = activeUnitId;
+        reachableCells_ = ComputeReachableCells(*activeUnit, map, units);
     }
 }

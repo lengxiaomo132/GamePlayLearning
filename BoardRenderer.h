@@ -16,7 +16,7 @@ public:
     void DrawBoard() const;                                          // 底图、黑色格线、普通悬停的蓝色
     void DrawMovementRange(const std::vector<GridPos> &cells) const; // 绿色可达格
     void DrawActiveUnit(const std::vector<TacticalUnit> &units,
-                        int activeUnitIndex) const;               // 用金黄色底标出当前行动者所在的格子。
+                        int activeUnitId) const;                  // 用金黄色底标出当前行动者所在的格子。
     void DrawUnits(const std::vector<TacticalUnit> &units) const; // 绘制单位
 
     // 左侧行动顺序表：第一名的文字金色，其余蓝色，左侧一条绿色竖线。

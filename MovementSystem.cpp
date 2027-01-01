@@ -11,7 +11,7 @@ namespace
     {
         for (const TacticalUnit &other : units)
         {
-            if (&other == &unit || other.IsDead())
+            if (other.GetId() == unit.GetId() || other.IsDead())
                 continue;
 
             if (other.GetX() == pos.x && other.GetY() == pos.y)
