@@ -19,6 +19,10 @@ public:
                         int activeUnitIndex) const;               // 用金黄色底标出当前行动者所在的格子。
     void DrawUnits(const std::vector<TacticalUnit> &units) const; // 绘制单位
 
+    // 左侧行动顺序表：第一名的文字金色，其余蓝色，左侧一条绿色竖线。
+    void DrawTurnOrder(const std::vector<TacticalUnit> &units,
+                       const std::vector<int> &unitIds) const;
+
     GridPos GetHoveredPos() const; // 读取鼠标所指格子
 
 private:

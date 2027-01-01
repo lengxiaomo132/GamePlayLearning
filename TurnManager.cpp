@@ -1,6 +1,7 @@
 #include "TurnManager.h"
 
 #include <stdexcept>
+#include <algorithm>
 
 TurnManager::TurnManager(double baseTurnInterval)
     : baseTurnInterval_(baseTurnInterval)
@@ -59,6 +60,42 @@ double TurnManager::GetNextActionTime(int unitIndex) const
     return nextActionTimes_.at(unitIndex); // at和下标提取作用相同，但是at会自己检查边界，不会导致越界ub
 }
 
+std::vector<int> TurnManager::GetActionOrder(const std::vector<TacticalUnit> &units) const
+{
+    std::vector<int> order;
+
+    int count = std::min(static_cast<int>(units.size()),
+                         static_cast<int>(nextActionTimes_.size()));
+    for (int i = 0; i < count; ++i)
+    {
+        if (!units[i].IsDead())
+            order.push_back(i);
+    }
+
+    std::sort(order.begin(), order.end(), [&](int a, int b)//比较函数，用来决定 order 里两个下标谁应该排在前面
+    {
+        double timeA = nextActionTimes_[a];
+        double timeB = nextActionTimes_[b];
+
+        if (timeA != timeB)
+            return timeA < timeB;//第一优先级：行动时刻更早的排前面
+
+        double speedA = units[a].GetSpeed();
+        double speedB = units[b].GetSpeed();
+        if (speedA != speedB)
+            return speedA > speedB;//第二优先级：速度更高的排前面
+
+        return a < b;// 都一样的话，最后按下标决定：下标小的排前面
+    });
+
+    std::vector<int> ids;
+    ids.reserve(order.size());
+    for (int index : order)
+        ids.push_back(units[index].GetId());
+
+    return ids;
+}
+
 int TurnManager::FindNextUnit(const std::vector<TacticalUnit> &units) const
 {
     //前后对比循环找出下一个行动时间最小，速度最快的角色，返回下标
@@ -79,7 +116,7 @@ int TurnManager::FindNextUnit(const std::vector<TacticalUnit> &units) const
         double bestTime = nextActionTimes_[best];
 
         if (time < bestTime ||                                                   // 第一种情况，下一个单位下次行动时间早
-            (time == bestTime && units[i].GetSpeed() >= units[best].GetSpeed())) // 第二种情况，下一次行动时间相同，比较单位速度，快的优先
+            (time == bestTime && units[i].GetSpeed() > units[best].GetSpeed())) // 第二种情况，下一次行动时间相同，比较单位速度，快的优先
         {
             best = i;
         }

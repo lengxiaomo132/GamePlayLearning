@@ -18,6 +18,7 @@ public:
                      const GridMap &map,
                      int activeUnitIndex);
     void ClearSelection(); // 取消选中
+    
     // Getter:
     int GetSelectedIndex() const;
     const std::vector<GridPos> &GetReachableCells() const;

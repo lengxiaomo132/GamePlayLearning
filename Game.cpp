@@ -5,7 +5,7 @@
 Game::Game()
     : map_(8, 8),
       turnManager_(100.0),
-      renderer_(map_, 50, 50, 100)
+      renderer_(map_, 300, 50, 100)
 {
     SetupUnits();//创建单位
     turnManager_.StartTurnManager(units_);//创建回合时间表
@@ -50,20 +50,21 @@ void Game::Draw()
         DrawText(TextFormat("Current: %s   Time: %.2f",
                             units_[currentIndex].GetName().c_str(),
                             turnManager_.GetCurrentTime()),
-                 50, 15, 24, DARKGREEN);
+                 300, 15, 24, DARKGREEN);
     }
 
     renderer_.DrawBoard();
     renderer_.DrawMovementRange(controller_.GetReachableCells());
     renderer_.DrawActiveUnit(units_, currentIndex);
     renderer_.DrawUnits(units_);
+    renderer_.DrawTurnOrder(units_, turnManager_.GetActionOrder(units_));
 
     EndDrawing();
 }
 
 void Game::Run()
 {
-    InitWindow(1000, 1000, "Mini Tactics Board");
+    InitWindow(1200, 1000, "Mini Tactics Board");
     SetTargetFPS(60);
 
     while (!WindowShouldClose())

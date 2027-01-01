@@ -4,15 +4,19 @@
 #include <stdexcept>
 #include <utility>
 
-TacticalUnit::TacticalUnit(int x, int y, std::string name,double speed,
+int TacticalUnit::nextId_ = 1;
+
+TacticalUnit::TacticalUnit(int x, int y, std::string name, double speed,
                            int id, int factionId,
                            int maxHp, int maxMp, int attack, int defense,
-                            int moveRange, std::vector<Skill> skills)
+                           int moveRange, std::vector<Skill> skills)
     : id_(id), name_(std::move(name)), factionId_(factionId), x_(x), y_(y),
       hp_(maxHp), maxHp_(maxHp), mp_(maxMp), maxMp_(maxMp),
       attack_(attack), defense_(defense), speed_(speed), moveRange_(moveRange),
       skills_(std::move(skills))
 {
+    if (id_ == 0)
+        id_ = nextId_++;
     if (name_.empty())
         throw std::invalid_argument("unit name must not be empty");
     if (maxHp_ <= 0)

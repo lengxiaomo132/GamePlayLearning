@@ -43,6 +43,7 @@ public:
     void SetMovedThisTurn(bool moved);
 
 private:
+    static int nextId_;
     int id_;
     std::string name_;
     int factionId_;

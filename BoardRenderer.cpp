@@ -92,6 +92,50 @@ void BoardRenderer::DrawActiveUnit(const std::vector<TacticalUnit> &units,
     DrawRectangleLines(screenX, screenY, tileSize_, tileSize_, BLACK);
 }
 
+void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
+                                  const std::vector<int> &unitIds) const
+{
+    if (unitIds.empty())
+        return;
+
+    //定义绘制基本信息
+    const int lineX = 30;
+    const int textX = 50;
+    const int startY = 100;
+    const int rowSpacing = 58;
+    const int fontSize = 24;
+
+    //计算末行坐标(减1是因为乘以行间距)
+    int lastRowY = startY + (static_cast<int>(unitIds.size()) - 1) * rowSpacing;
+
+    // 绿色竖线：从第一名延伸到最后一名的下方就停止
+    DrawRectangle(lineX, startY, 4, lastRowY - startY + fontSize,
+                  Color{45, 165, 90, 255});
+
+    for (int i = 0; i < static_cast<int>(unitIds.size()); ++i)
+    {
+        //按顺序找角色
+        const TacticalUnit *unit = nullptr;
+        for (const TacticalUnit &candidate : units)
+        {
+            if (candidate.GetId() == unitIds[i])
+            {
+                unit = &candidate;
+                break;
+            }
+        }
+
+        if (unit == nullptr)
+            continue;
+
+        Color color = (i == 0) ? Color{218, 165, 32, 255}   // 金色
+                               : Color{52, 120, 200, 255};  // 蓝色
+
+        DrawText(unit->GetName().c_str(),
+                 textX, startY + i * rowSpacing, fontSize, color);
+    }
+}
+
 GridPos BoardRenderer::GetHoveredPos() const
 {
     Vector2 mouse = GetMousePosition();

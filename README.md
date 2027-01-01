@@ -2,9 +2,7 @@
 
 一个用 C++17 + raylib 从零学习战棋游戏开发的小项目。
 
-<h2><img src="https://img.shields.io/badge/%E7%8E%B0%E5%9C%A8%E7%9A%84%E5%B7%A5%E4%BD%9C-0969DA?style=for-the-badge" alt="现在的工作"></h2>
-
-更新于 2027-01-01
+<h2 style="color: #5dade2;">现在的工作（更新于 2027-01-01）</h2>
 
 ### 已完成
 - 棋盘绘制、鼠标悬停高亮、角色首字母显示。
@@ -22,7 +20,7 @@
 - 先做基础战斗：选择目标、普攻、扣 HP、死亡与胜负。
 - 再把回合流程改成：移动 → 普攻／技能／防御 → 结束回合。
 
-<h2><img src="https://img.shields.io/badge/%E5%BD%93%E5%89%8D%E5%8A%9F%E8%83%BD-0969DA?style=for-the-badge" alt="当前功能"></h2>
+<h2 style="color: #5dade2;">当前功能</h2>
 
 - 自定义大小的棋盘
 - 鼠标悬停高亮格子
@@ -41,7 +39,7 @@
 - `./board.exe`：运行
 - `Ctrl + Alt + U`：填写描述并自动提交、推送到 GitHub
 
-<h2><img src="https://img.shields.io/badge/%E6%AF%8F%E6%97%A5%E6%97%A5%E5%BF%97-0969DA?style=for-the-badge" alt="每日日志"></h2>
+<h2 style="color: #5dade2;">每日日志</h2>
 
 ### 2026-12-18
 - 搭建 C++ 工程，熟悉头文件、源文件和编译。
