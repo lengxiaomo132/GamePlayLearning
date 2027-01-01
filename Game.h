@@ -29,4 +29,6 @@ private:
     TurnManager turnManager_;
     PlayerController controller_;
     BoardRenderer renderer_;
+
+    bool touchWasDown_ = false; // 上一帧是否有手指按住，防止一次长按触发多次
 };

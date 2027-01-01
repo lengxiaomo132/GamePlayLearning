@@ -37,12 +37,24 @@ void Game::HandleInput()
         pointerPosition = GetMousePosition();
         clicked = true;
     }
+#if defined(PLATFORM_WEB)
     // 触屏：点按手势
-    else if (IsGestureDetected(GESTURE_TAP))
+    else
     {
-        pointerPosition = GetTouchPosition(0);
-        clicked = true;
+        // 触屏：只有“从没有手指到出现手指”的那一刻算一次点击
+        bool touchDown = (GetTouchPointCount() > 0) &&
+                         !IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+
+        if (touchDown && !touchWasDown_)
+        {
+            pointerPosition = GetTouchPosition(0);
+            clicked = true;
+        }
+
+        touchWasDown_ = touchDown;
     }
+#endif
+
     // 没点就没反应
     if (!clicked)
         return;
