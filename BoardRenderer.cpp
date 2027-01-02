@@ -1,15 +1,8 @@
-#include "raylib.h"
 #include "BoardRenderer.h"
 
-namespace
-{
-    Color GetFactionColor(Faction faction)
-    {
-        return faction == Faction::Player
-                   ? Color{35, 100, 210, 255} // 我方蓝色
-                   : Color{210, 50, 50, 255}; // 敌方红色
-    }
-}
+#include <string>
+
+#include "raylib.h"
 
 BoardRenderer::BoardRenderer(const GridMap &map,
                              int originX, int originY, int tileSize)
@@ -61,9 +54,29 @@ void BoardRenderer::DrawMovementRange(const std::vector<GridPos> &cells) const
     }
 }
 
+void BoardRenderer::DrawAttackRange(const std::vector<GridPos> &cells) const
+{
+    const GridPos hovered = GetHoveredPos();
+
+    for (const GridPos &cell : cells)
+    {
+        int screenX = originX_ + cell.x * tileSize_;
+        int screenY = originY_ + cell.y * tileSize_;
+
+        bool isHovered = (cell.x == hovered.x && cell.y == hovered.y);
+        // 鼠标指着的格子变色
+        Color fill = isHovered ? Color{235, 120, 120, 255}
+                               : Color{255, 190, 190, 255};
+
+        DrawRectangle(screenX, screenY, tileSize_, tileSize_, fill);
+        DrawRectangleLines(screenX, screenY, tileSize_, tileSize_, BLACK);
+    }
+}
+
 void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
 {
     const int fontSize = tileSize_ / 2;
+    const int hpFontSize = 16;
 
     for (const TacticalUnit &unit : units)
     {
@@ -76,13 +89,19 @@ void BoardRenderer::DrawUnits(const std::vector<TacticalUnit> &units) const
         std::string initial(1, unit.GetName()[0]);
         int textWidth = MeasureText(initial.c_str(), fontSize);
         int textX = screenX + (tileSize_ - textWidth) / 2;
-        int textY = screenY + (tileSize_ - fontSize) / 2;
+        int textY = screenY + 16;
 
         Color color = GetFactionColor(unit.GetFactionId());
         DrawText(initial.c_str(), textX, textY, fontSize, color);
+
+        std::string hpText = "HP " + std::to_string(unit.GetHp());
+        int hpWidth = MeasureText(hpText.c_str(), hpFontSize);
+        DrawText(hpText.c_str(),
+                 screenX + (tileSize_ - hpWidth) / 2,
+                 screenY + tileSize_ - hpFontSize - 6,
+                 hpFontSize, DARKGRAY);
     }
 }
-
 void BoardRenderer::DrawActiveUnit(const std::vector<TacticalUnit> &units,
                                    int activeUnitId) const
 {
@@ -142,6 +161,23 @@ void BoardRenderer::DrawTurnOrder(const std::vector<TacticalUnit> &units,
     }
 }
 
+void BoardRenderer::DrawButton(Rectangle bounds, const char *text,
+                               int fontSize, bool enabled) const
+{
+    Color fill = enabled ? Color{232, 232, 232, 255}
+                         : Color{205, 205, 205, 255};
+    Color textColor = enabled ? BLACK : Color{120, 120, 120, 255};
+
+    DrawRectangleRec(bounds, fill);
+    DrawRectangleLinesEx(bounds, 2.0f, BLACK);
+
+    int textWidth = MeasureText(text, fontSize);
+    DrawText(text,
+             static_cast<int>(bounds.x + (bounds.width - textWidth) / 2.0f),
+             static_cast<int>(bounds.y + (bounds.height - fontSize) / 2.0f),
+             fontSize, textColor);
+}
+
 GridPos BoardRenderer::GetGridPosAt(Vector2 screenPos) const
 {
     int column = -1;
@@ -160,7 +196,21 @@ GridPos BoardRenderer::GetGridPosAt(Vector2 screenPos) const
     return GridPos{column, row};
 }
 
+Rectangle BoardRenderer::GetUnitTileRect(const TacticalUnit &unit) const
+{
+    float x = static_cast<float>(originX_ + unit.GetX() * tileSize_);
+    float y = static_cast<float>(originY_ + unit.GetY() * tileSize_);
+    return Rectangle{x, y, static_cast<float>(tileSize_), static_cast<float>(tileSize_)};
+}
+
 GridPos BoardRenderer::GetHoveredPos() const
 {
     return GetGridPosAt(GetMousePosition());
+}
+
+Color BoardRenderer::GetFactionColor(Faction faction)
+{
+    return faction == Faction::Player
+               ? Color{35, 100, 210, 255} // 我方蓝色
+               : Color{210, 50, 50, 255}; // 敌方红色
 }

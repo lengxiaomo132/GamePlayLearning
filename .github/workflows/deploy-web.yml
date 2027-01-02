@@ -44,7 +44,7 @@ jobs:
           em++ -std=c++17 -O2 -Wall -Wextra -DPLATFORM_WEB -I. \
             -I"${{ runner.temp }}/raylib/src" \
             main.cpp GridMap.cpp BoardRenderer.cpp Skill.cpp TacticalUnit.cpp \
-            MovementSystem.cpp PlayerController.cpp TurnManager.cpp Game.cpp \
+            MovementSystem.cpp MoveController.cpp TurnManager.cpp Game.cpp \
             "${{ runner.temp }}/raylib/src/libraylib.web.a" \
             -o web-dist/index.html \
             -sUSE_GLFW=3 -sASYNCIFY \

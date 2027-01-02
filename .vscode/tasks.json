@@ -17,7 +17,7 @@
                 "Skill.cpp",
                 "TacticalUnit.cpp",
                 "MovementSystem.cpp",
-                "PlayerController.cpp",
+                "MoveController.cpp",
                 "TurnManager.cpp",
                 "Game.cpp",     
                 "-o",

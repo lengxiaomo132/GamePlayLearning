@@ -16,7 +16,7 @@ public:
     TacticalUnit(int x, int y, std::string name = "Unit", double speed = 10.0,
                  Faction factionId = Faction::Enemy,
                  int maxHp = 100, int maxMp = 40,
-                 int attack = 10, int defense = 5,
+                 int attack = 60, int defense = 5,
                  int moveRange = 4,
                  std::vector<Skill> skills = {});
 
